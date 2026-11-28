@@ -9,8 +9,10 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 
+import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 import java.net.Socket;
@@ -51,6 +53,21 @@ public class ClientView implements Initializable {
             showStatus("Connected to User 2!");
         } catch (IOException e) {
             showStatus("Could not connect: " + e.getMessage() + " (open User 2 first)");
+            return;
+        }
+
+        try {
+            // Keep listening on this background thread: each line is one message from User 2.
+            // readLine() waits until a message arrives, so messages show up in real time.
+            BufferedReader reader = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
+            String message;
+            while ((message = reader.readLine()) != null) {
+                showMessage("User 2: " + message);
+            }
+            showStatus("User 2 disconnected.");
+        } catch (IOException e) {
+            // A closed socket also ends up here when this window is closed
+            showStatus("Connection closed: " + e.getMessage());
         }
     }
 

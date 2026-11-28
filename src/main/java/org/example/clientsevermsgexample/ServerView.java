@@ -9,8 +9,10 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 
+import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 import java.net.InetAddress;
@@ -58,8 +60,18 @@ public class ServerView implements Initializable {
             clientSocket = serverSocket.accept();
             writer = new BufferedWriter(new OutputStreamWriter(clientSocket.getOutputStream(), StandardCharsets.UTF_8));
             showStatus("User 1 connected!");
+
+            // Keep listening on this background thread: each line is one message from User 1.
+            // readLine() waits until a message arrives, so messages show up in real time.
+            BufferedReader reader = new BufferedReader(new InputStreamReader(clientSocket.getInputStream(), StandardCharsets.UTF_8));
+            String message;
+            while ((message = reader.readLine()) != null) {
+                showMessage("User 1: " + message);
+            }
+            showStatus("User 1 disconnected.");
         } catch (IOException e) {
-            showStatus("Server error: " + e.getMessage());
+            // A closed socket also ends up here when this window is closed
+            showStatus("Connection closed: " + e.getMessage());
         }
     }
 

@@ -251,6 +251,14 @@ public class MainController implements Initializable {
             Stage stage = new Stage();
             stage.setTitle(title);
             stage.setScene(new Scene(root));
+
+            // Close the chat's sockets when its window closes, so the port is freed
+            Object controller = loader.getController();
+            stage.setOnHidden(e -> {
+                if (controller instanceof ServerView server) server.close();
+                if (controller instanceof ClientView client) client.close();
+            });
+
             stage.show();
         } catch (IOException e) {
             resultArea.appendText("Could not open chat window: " + e.getMessage() + "\n");

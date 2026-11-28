@@ -10,11 +10,11 @@
         <TextField fx:id="tf_message" layoutX="34.0" layoutY="340" onAction="#sendMessage" prefHeight="26" prefWidth="361"/>
         <ScrollPane fx:id="sp_main" fitToWidth="true" layoutX="30" layoutY="70" prefHeight="256" prefWidth="418">
             <content>
-                <VBox fx:id="vbox_messages" prefHeight="248" prefWidth="412"/>
+                <VBox fx:id="vbox_messages" prefWidth="412" spacing="4"/>
             </content>
         </ScrollPane>
 
-        <Label layoutX="114" layoutY="26" text="Messenger!">
+        <Label layoutX="168" layoutY="14" text="Messenger!">
             <font>
                 <Font name="Arial Rounded MT Bold" size="23"></Font>
             </font>

@@ -1,10 +1,8 @@
 package org.example.clientsevermsgexample;
 
-import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
@@ -45,6 +43,8 @@ public class ServerView implements Initializable {
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
+        ChatUi.enableAutoScroll(sp_main, vbox_messages);
+
         // Waiting for a client blocks, so do it off the JavaFX thread
         Thread serverThread = new Thread(this::startServer);
         serverThread.setDaemon(true);
@@ -66,7 +66,7 @@ public class ServerView implements Initializable {
             BufferedReader reader = new BufferedReader(new InputStreamReader(clientSocket.getInputStream(), StandardCharsets.UTF_8));
             String message;
             while ((message = reader.readLine()) != null) {
-                showMessage("User 1: " + message);
+                showMessage(message, false);
             }
             showStatus("User 1 disconnected.");
         } catch (IOException e) {
@@ -89,7 +89,7 @@ public class ServerView implements Initializable {
             writer.write(message);
             writer.newLine();
             writer.flush();
-            showMessage("Me: " + message);
+            showMessage(message, true);
             tf_message.clear();
         } catch (IOException e) {
             showStatus("Could not send: " + e.getMessage());
@@ -106,17 +106,13 @@ public class ServerView implements Initializable {
         }
     }
 
-    /** Adds a chat message to the message area (safe to call from any thread). */
-    private void showMessage(String text) {
-        Platform.runLater(() -> vbox_messages.getChildren().add(new Label(text)));
+    /** Adds a chat bubble to the message area (safe to call from any thread). */
+    private void showMessage(String text, boolean sentByMe) {
+        ChatUi.addMessage(vbox_messages, text, sentByMe);
     }
 
     /** Adds a status line to the message area (safe to call from any thread). */
     private void showStatus(String text) {
-        Platform.runLater(() -> {
-            Label label = new Label(text);
-            label.setStyle("-fx-text-fill: gray; -fx-font-style: italic;");
-            vbox_messages.getChildren().add(label);
-        });
+        ChatUi.addStatus(vbox_messages, text);
     }
 }
